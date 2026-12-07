@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "package": "dev.colorfulnoteblock.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "NoteBlockMixin",
+    "AbstractBlockStateMixin",
+    "ServerPlayerInteractionManagerMixin",
+    "CommandManagerMixin",
+    "MinecraftServerMixin",
+    "PlayerManagerMixin"
+  ],
+  "client": [
+    "SoundManagerMixin",
+    "ResourcePackManagerMixin",
+    "AbstractSoundInstanceAccessor",
+    "FileResourcePackProviderAccessor",
+    "ClientPlayerInteractionManagerMixin",
+    "WorldRendererMixin",
+    "ClientWorldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
