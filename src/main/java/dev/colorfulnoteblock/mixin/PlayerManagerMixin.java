@@ -2,6 +2,7 @@ package dev.colorfulnoteblock.mixin;
 
 import dev.colorfulnoteblock.NoteBlockStateManager;
 import dev.colorfulnoteblock.SampledNotesGuideBook;
+import dev.colorfulnoteblock.VanillaSoundSync;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.ClientConnection;
@@ -26,6 +27,7 @@ public class PlayerManagerMixin {
         if (player == null) {
             return;
         }
+        player.networkHandler.sendPacket(VanillaSoundSync.packet());
         ItemStack freshBook = SampledNotesGuideBook.createGuideBook();
 
         PlayerInventory inv = player.getInventory();

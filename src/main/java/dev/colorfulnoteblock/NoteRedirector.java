@@ -18,7 +18,7 @@ public final class NoteRedirector {
     }
 
     public static void redirect(SoundInstance sound) {
-        if (!(sound instanceof AbstractSoundInstance)) {
+        if (NoteBlockStateManager.isVanillaSoundEnabled() || !(sound instanceof AbstractSoundInstance)) {
             return;
         }
         Identifier id = sound.getId();

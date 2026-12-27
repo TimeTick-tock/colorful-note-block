@@ -1,6 +1,7 @@
 package dev.colorfulnoteblock;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.NoteBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -48,6 +49,7 @@ public final class NoteBlockConfigScreen extends Screen {
 
     private final BlockPos pos;
     private final NoteBlockData workingData;
+    private boolean vanilla;
 
     private int panelX;
     private int panelY;
@@ -90,15 +92,7 @@ public final class NoteBlockConfigScreen extends Screen {
         this.workingData = initialData.copy();
     }
 
-    @Override
-    protected void init() {
-        super.init();
-        this.panelX = Math.max(2, (this.width - PANEL_W) / 2);
-        this.panelY = Math.max(2, (this.height - PANEL_H) / 2);
-
-        int leftX = panelX + 10;
-        int colW = 204;
-        int rightX = panelX + PANEL_W - 10 - colW;
+    private void addSoundControls(int leftX, int rightX, int colW) {
         int topInputY = panelY + 27;
 
         // 1. Left: Instrument
@@ -145,6 +139,25 @@ public final class NoteBlockConfigScreen extends Screen {
         this.pitchListY = panelY + 60;
         this.pitchListW = colW;
         this.pitchListH = PITCH_VISIBLE_ROWS * PITCH_ROW_H;
+
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.panelX = Math.max(2, (this.width - PANEL_W) / 2);
+        this.panelY = Math.max(2, (this.height - PANEL_H) / 2);
+
+        int leftX = panelX + 10;
+        int colW = 204;
+        int rightX = panelX + PANEL_W - 10 - colW;
+        vanilla = NoteBlockStateManager.isVanillaSoundEnabled();
+        if (vanilla) {
+            instrumentInput = pitchInput = null;
+            instListW = pitchListW = 0;
+        } else {
+            addSoundControls(leftX, rightX, colW);
+        }
 
         // 3. Middle Row 1: 4 Dropdowns
         int dropY = panelY + 108;
@@ -289,6 +302,14 @@ public final class NoteBlockConfigScreen extends Screen {
         rebuildPitchList();
         scrollToSelectedPitch();
         refreshLinkFieldsFromData();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (vanilla != NoteBlockStateManager.isVanillaSoundEnabled()) {
+            clearAndInit();
+        }
     }
 
     private String staffButtonLabel() {
@@ -594,7 +615,7 @@ public final class NoteBlockConfigScreen extends Screen {
 
     private void playPreviewSoundOnly() {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.world == null) return;
+        if (mc.world == null || NoteBlockStateManager.isVanillaSoundEnabled()) return;
         String inst = workingData.instrumentId();
         int midi = workingData.midiNote();
         if (SampleIndex.has(inst, midi)) {
@@ -611,7 +632,11 @@ public final class NoteBlockConfigScreen extends Screen {
         if (mc.world == null) return;
         BlockState state = mc.world.getBlockState(pos);
         if (NoteBlockStateManager.isNoteBlock(state)) {
-            NoteBlockInteractionHandler.onSyncedNoteBlockEvent(state, mc.world, pos);
+            if (NoteBlockStateManager.isVanillaSoundEnabled()) {
+                VanillaNote.preview(state, mc.world, pos);
+            } else {
+                NoteBlockInteractionHandler.onSyncedNoteBlockEvent(state, mc.world, pos);
+            }
         } else {
             playPreviewSoundOnly();
         }
@@ -641,19 +666,33 @@ public final class NoteBlockConfigScreen extends Screen {
                 leftX, panelY + 6, 0xFFFFFFFF
         );
 
-        context.drawTextWithShadow(
-                this.textRenderer,
-                Text.literal("§b▼ 左栏：音色 §7(§f" + currentInst.shortLabel() + "§7)"),
-                leftX, panelY + 17, 0xFFFFFFFF
-        );
-        context.drawTextWithShadow(
-                this.textRenderer,
-                Text.literal("§e▼ 右栏：音高 §7(§f" + GmInstruments.formatShortPitch(workingData.instrumentId(), workingData.midiNote()) + "§7)"),
-                rightX, panelY + 17, 0xFFFFFFFF
-        );
+        if (vanilla) {
+            BlockState state = this.client.world.getBlockState(pos);
+            context.fill(leftX, panelY + 22, rightX + colW, panelY + 92, 0xFF0C0F17);
+            if (NoteBlockStateManager.isNoteBlock(state)) {
+                String label = "§a原版音色  §f" + VanillaNote.instrumentName(state.get(NoteBlock.INSTRUMENT))
+                        + "    §e音高  §f" + VanillaNote.pitchLabel(state);
+                context.drawTextWithShadow(textRenderer, label, leftX + 8, panelY + 30, 0xFFFFFFFF);
+            }
+            context.drawTextWithShadow(textRenderer, "下方方块决定乐器，普通右键调音。光效仍可在这里设置。",
+                    leftX + 8, panelY + 47, 0xFFCED8EA);
+            context.drawTextWithShadow(textRenderer, "已保留模组音色和音高，输入 §b/colorfulnoteblock vanilla off §r可恢复。",
+                    leftX + 8, panelY + 65, 0xFFCED8EA);
+        } else {
+            context.drawTextWithShadow(
+                    this.textRenderer,
+                    Text.literal("§b▼ 左栏：音色 §7(§f" + currentInst.shortLabel() + "§7)"),
+                    leftX, panelY + 17, 0xFFFFFFFF
+            );
+            context.drawTextWithShadow(
+                    this.textRenderer,
+                    Text.literal("§e▼ 右栏：音高 §7(§f" + GmInstruments.formatShortPitch(workingData.instrumentId(), workingData.midiNote()) + "§7)"),
+                    rightX, panelY + 17, 0xFFFFFFFF
+            );
 
-        renderInstrumentList(context, mouseX, mouseY);
-        renderPitchList(context, mouseX, mouseY);
+            renderInstrumentList(context, mouseX, mouseY);
+            renderPitchList(context, mouseX, mouseY);
+        }
 
         int labelY = colorBoxY - 9;
         context.drawTextWithShadow(this.textRenderer, Text.literal("§d发光颜色:"), colorBoxX, labelY, 0xFFFFFFFF);

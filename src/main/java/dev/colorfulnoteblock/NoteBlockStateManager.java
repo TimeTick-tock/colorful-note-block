@@ -40,6 +40,9 @@ public final class NoteBlockStateManager {
     private static final Map<UUID, BlockPos> PENDING_STAFF_LINKS = new ConcurrentHashMap<>();
     private static final Set<UUID> GIVEN_BOOK_PLAYERS = ConcurrentHashMap.newKeySet();
 
+    private static volatile boolean vanillaSoundEnabled = false;
+    // A remote server's choice must never overwrite the local single-player setting.
+    private static volatile Boolean remoteVanillaSound;
     private static volatile boolean glowEnabled = true;
     private static volatile boolean particleEnabled = true;
     private static volatile boolean topTextEnabled = true;
@@ -80,6 +83,20 @@ public final class NoteBlockStateManager {
             return false;
         }
         return state.isOf(Blocks.NOTE_BLOCK) || state.getBlock() instanceof NoteBlock;
+    }
+
+    public static boolean isVanillaSoundEnabled() {
+        Boolean remote = remoteVanillaSound;
+        return remote != null ? remote : vanillaSoundEnabled;
+    }
+
+    public static void setRemoteVanillaSound(Boolean enabled) {
+        remoteVanillaSound = enabled;
+    }
+
+    public static void setVanillaSoundEnabled(boolean enabled) {
+        vanillaSoundEnabled = enabled;
+        saveSettings();
     }
 
     public static boolean isGlowEnabled() {
@@ -414,6 +431,7 @@ public final class NoteBlockStateManager {
         try {
             String content = Files.readString(file, StandardCharsets.UTF_8);
             JsonObject root = JsonParser.parseString(content).getAsJsonObject();
+            vanillaSoundEnabled = root.has("vanillaSoundEnabled") && root.get("vanillaSoundEnabled").getAsBoolean();
             if (root.has("glowEnabled")) {
                 glowEnabled = root.get("glowEnabled").getAsBoolean();
             }
@@ -435,6 +453,7 @@ public final class NoteBlockStateManager {
         try {
             Files.createDirectories(file.getParent());
             JsonObject root = new JsonObject();
+            root.addProperty("vanillaSoundEnabled", vanillaSoundEnabled);
             root.addProperty("glowEnabled", glowEnabled);
             root.addProperty("particleEnabled", particleEnabled);
             root.addProperty("topTextEnabled", topTextEnabled);

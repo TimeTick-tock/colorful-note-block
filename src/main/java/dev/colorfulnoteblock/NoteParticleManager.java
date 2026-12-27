@@ -144,14 +144,14 @@ public final class NoteParticleManager {
         return pulse;
     }
 
-    public static void launchNoteParticle(BlockPos pos, NoteBlockData data) {
+    public static void launchNoteParticle(BlockPos pos, NoteBlockData data, int midiNote) {
         long now = System.currentTimeMillis();
         BlockPos immPos = pos.toImmutable();
 
         if (NoteBlockStateManager.isStaffEnabled() && data.staffMode()) {
             STAFF_NOTE_PULSES.put(immPos, new StaffNotePulse(
                     immPos,
-                    data.midiNote(),
+                    midiNote,
                     data.glowColor(),
                     now,
                     STAFF_NOTE_DURATION_MS

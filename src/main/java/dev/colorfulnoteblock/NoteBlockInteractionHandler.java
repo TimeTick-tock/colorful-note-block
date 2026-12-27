@@ -26,7 +26,7 @@ public final class NoteBlockInteractionHandler {
     public interface ClientHooks {
         void openConfigScreen(BlockPos pos);
 
-        void onClientNotePlayed(World world, BlockPos pos, NoteBlockData data, int durationMs);
+        void onClientNotePlayed(World world, BlockPos pos, NoteBlockData data, int midiNote);
 
         void spawnLinkPreviewCurve(World world, BlockPos from, BlockPos to, NoteBlockData data);
     }
@@ -233,6 +233,17 @@ public final class NoteBlockInteractionHandler {
         }
     }
 
+    public static void showVanillaEffects(BlockState state, World world, BlockPos pos) {
+        NoteBlockData data = NoteBlockStateManager.getOrCreate(world, pos);
+        // Keep the configured light envelope. Only the staff needs the block's current pitch.
+        int durationMs = OggDurationReader.getDurationMs(data.instrumentId(), data.midiNote());
+        NoteBlockStateManager.triggerGlow(pos, data.glowColor(), durationMs);
+        ClientHooks hooks = clientHooks;
+        if (hooks != null) {
+            hooks.onClientNotePlayed(world, pos, data, VanillaNote.midi(state));
+        }
+    }
+
     public static boolean onSyncedNoteBlockEvent(BlockState state, World world, BlockPos pos) {
         NoteBlockData data = NoteBlockStateManager.getOrCreate(world, pos);
         if (!data.customInstrument() && state.contains(NoteBlock.INSTRUMENT)) {
@@ -267,7 +278,7 @@ public final class NoteBlockInteractionHandler {
 
             ClientHooks hooks = clientHooks;
             if (hooks != null) {
-                hooks.onClientNotePlayed(world, pos, data, durationMs);
+                hooks.onClientNotePlayed(world, pos, data, midiNote);
             }
         }
         return true;

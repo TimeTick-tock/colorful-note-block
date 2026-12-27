@@ -36,9 +36,15 @@
   - 手持 **石剑** 潜行右键起点与终点音符盒即可生成悬浮 3D 弯曲五线谱（与木剑粒子连线互不干扰）。
   - 不仅两端节点，路径沿线及两旁所有经过的音符盒发声时都会自动将符头、升降号与连音星芒投影到五线谱对应音高位置。
 - **游戏内使用指南**
-  - 首次进入世界会自动发放《Colorful Note Block 使用指南》（共 12 页），也可随时输入 `/notebook` 重新领取。
+  - 首次进入世界会自动发放《Colorful Note Block 使用指南》（共 13 页），也可随时输入 `/notebook` 重新领取。
 
 ---
+
+## 只用光效，保留原版音色
+
+在聊天栏输入 `/colorfulnoteblock vanilla on`。已有红石音乐会按音符盒的原版乐器和音高播放，无需逐个调音。普通右键按原版的 25 档循环调音，潜行右键仍可设置光效、粒子和五线谱。发光时长沿用模组设置。
+
+输入 `/colorfulnoteblock vanilla off` 即可恢复之前的模组乐器和音高。切换本身不会改写音符盒的方块状态。默认使用模组音色，开关保存在 `config/colorfulnoteblock/settings.json`，同一实例的存档共用。联机时由房主或有相应权限的管理员设置，对全服生效，服务端和客户端请一起更新。
 
 ## 常用命令
 
@@ -47,6 +53,7 @@
 | `/notebook` | 重新领取《Colorful Note Block 使用指南》 |
 | `/notetext [on\|off]` | 显示 / 隐藏音符盒顶面音色与音高文字 |
 | `/notestaff [on\|off]` | 开启 / 关闭 3D 弯曲粒子五线谱 |
+| `/colorfulnoteblock vanilla [on\|off]` | 开启 / 关闭原版音色，省略参数可切换 |
 | `/colorfulnoteblock glow [on\|off]` | 开启 / 关闭音符盒发声彩虹发光 |
 | `/colorfulnoteblock particle [on\|off]` | 开启 / 关闭 3D 粒子轨迹与落地波纹 |
 | `/colorfulnoteblock density <1~20>` | 批量设置已记录音符盒的粒子密度 |
@@ -64,8 +71,8 @@
 - **依赖说明**：不强制依赖额外前置模组；如需在游戏内查看模组列表信息，建议搭配安装 [Mod Menu](https://modrinth.com/mod/modmenu)。
 
 ### 安装方法
-1. 从 [Releases](../../releases) 下载 `colorful-note-block-1.0.0.jar`。
-2. 放入 `.minecraft/mods`（或对应版本的 `mods`）文件夹后启动游戏即可。
+1. 从 [Releases](../../releases) 下载 `colorful-note-block-1.0.1.jar`。
+2. 如已安装旧版，请先移出旧版 JAR。将新版放入 `.minecraft/mods`（或对应版本的 `mods`）文件夹后启动游戏即可。
 
 ### 自定义外部音频覆盖（可选）
 如需替换个别乐器或音高的采样文件，可将对应 `<MIDI编号>.ogg` 放入：

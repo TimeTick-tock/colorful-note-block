@@ -24,8 +24,8 @@ public final class SampledNotesClient implements ClientModInitializer {
             }
 
             @Override
-            public void onClientNotePlayed(World world, BlockPos pos, NoteBlockData data, int durationMs) {
-                NoteParticleManager.launchNoteParticle(pos, data);
+            public void onClientNotePlayed(World world, BlockPos pos, NoteBlockData data, int midiNote) {
+                NoteParticleManager.launchNoteParticle(pos, data, midiNote);
             }
 
             @Override

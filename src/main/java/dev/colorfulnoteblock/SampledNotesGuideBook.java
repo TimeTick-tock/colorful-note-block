@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Builds the in-game Minecraft Written Book ("Colorful Note Block 使用指南").
- * Strict <=11 chars/line, <=12 lines/page across 12 pages so no text is blurry or clipped.
+ * Strict <=11 chars/line, <=12 lines/page across 13 pages so no text is blurry or clipped.
  */
 public final class SampledNotesGuideBook {
     public static final String BOOK_TITLE = "Colorful Note Block指南";
@@ -62,7 +62,7 @@ public final class SampledNotesGuideBook {
                         + "第10页：五线谱自动上谱\n"
                         + "第11页：快捷命令 (上)\n"
                         + "第12页：快捷命令 (下)\n"
-                        + "\n"
+                        + "第13页：保留原版音色\n"
                         + "提示：输入 /notebook\n"
                         + "可随时重新领取本书。"
         ));
@@ -220,6 +220,21 @@ public final class SampledNotesGuideBook {
                         + "   flyspeed <倍率>\n"
                         + "8. 查看状态：status\n"
                         + "9. 重领本指南：/notebook"
+        ));
+
+        // 第 13 页
+        pages.add(page(
+                "十一、保留原版音色\n"
+                        + "------------------\n"
+                        + "输入下列命令（同一行）\n"
+                        + "/colorfulnoteblock\n"
+                        + " vanilla on\n"
+                        + "保留光效，按原版方块\n"
+                        + "和音高播放红石音乐。\n"
+                        + "普通右键照常调音。\n"
+                        + "将 on 改为 off 即可\n"
+                        + "恢复模组音色和音高。\n"
+                        + "设置自动保存。"
         ));
 
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);

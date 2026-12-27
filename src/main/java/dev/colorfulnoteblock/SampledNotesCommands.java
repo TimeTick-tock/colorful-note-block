@@ -14,10 +14,10 @@ import net.minecraft.util.math.BlockPos;
 
 /**
  * Registers commands for Colorful Note Block (clean release build without song presets):
- * - /notebook : re-give the 12-page guide book
+ * - /notebook : re-give the 13-page guide book
  * - /notetext [on|off] : toggle top-face text
  * - /notestaff [on|off] : toggle 3D curved particle musical staff between connected note blocks
- * - /colorfulnoteblock text|glow|particle|staff|density|speed|flyspeed|book|status|set
+ * - /colorfulnoteblock text|vanilla|glow|particle|staff|density|speed|flyspeed|book|status|set
  */
 public final class SampledNotesCommands {
     private static final String PREFIX = "§6[Colorful Note Block] ";
@@ -93,6 +93,13 @@ public final class SampledNotesCommands {
                             sendTextFeedback(ctx.getSource(), false);
                             return 1;
                         }))
+                )
+                .then(CommandManager.literal("vanilla")
+                        .requires(src -> CommandManager.GAMEMASTERS_CHECK.allows(src.getPermissions())
+                                || (src.getPlayer() != null && src.getServer().isHost(src.getPlayer().getPlayerConfigEntry())))
+                        .executes(ctx -> setVanillaSound(ctx.getSource(), !NoteBlockStateManager.isVanillaSoundEnabled()))
+                        .then(CommandManager.literal("on").executes(ctx -> setVanillaSound(ctx.getSource(), true)))
+                        .then(CommandManager.literal("off").executes(ctx -> setVanillaSound(ctx.getSource(), false)))
                 )
                 .then(CommandManager.literal("glow")
                         .executes(ctx -> {
@@ -189,6 +196,7 @@ public final class SampledNotesCommands {
                     int configured = NoteBlockStateManager.allData().size();
                     ctx.getSource().sendFeedback(() -> Text.literal(
                             PREFIX + "§f当前运行状态：\n"
+                                    + " §7- §f音符盒音色： " + (NoteBlockStateManager.isVanillaSoundEnabled() ? "§a原版 (vanilla on)" : "§b模组 (vanilla off)") + "\n"
                                     + " §7- §f顶面音色/音高文字： " + (textOn ? "§a显示中 (ON)" : "§c已隐藏 (OFF)") + "\n"
                                     + " §7- §f发声彩虹发光： " + (glow ? "§a已开启 (ON)" : "§c已关闭 (OFF)") + "\n"
                                     + " §7- §f粒子曲线与落地波纹： " + (part ? "§a已开启 (ON)" : "§c已关闭 (OFF)") + "\n"
@@ -218,8 +226,10 @@ public final class SampledNotesCommands {
                                                                                                                                     IntegerArgumentType.getInteger(ctx, "z")
                                                                                                                             );
                                                                                                                             NoteBlockData data = NoteBlockStateManager.getOrCreate(ctx.getSource().getWorld(), pos);
-                                                                                                                            data.setInstrumentId(StringArgumentType.getString(ctx, "instrument"), true);
-                                                                                                                            data.setMidiNote(IntegerArgumentType.getInteger(ctx, "midi"));
+                                                                                                                            if (!NoteBlockStateManager.isVanillaSoundEnabled()) {
+                                                                                                                                data.setInstrumentId(StringArgumentType.getString(ctx, "instrument"), true);
+                                                                                                                                data.setMidiNote(IntegerArgumentType.getInteger(ctx, "midi"));
+                                                                                                                            }
                                                                                                                             data.setGlowColor(RainbowColor.byIndex(IntegerArgumentType.getInteger(ctx, "color")));
                                                                                                                             data.setCurveType(CurveType.byIndex(IntegerArgumentType.getInteger(ctx, "curve")));
                                                                                                                             data.setCurveDirection(CurveDirection.byIndex(IntegerArgumentType.getInteger(ctx, "direction")));
@@ -312,6 +322,15 @@ public final class SampledNotesCommands {
         source.sendFeedback(() -> Text.literal(
                 PREFIX + "§f音符盒顶面文字已 " + (enabled ? "§a显示 (ON) §7— 再次输入命令可隐藏" : "§c隐藏 (OFF) §7— 再次输入命令可重新打开")
         ), false);
+    }
+
+    private static int setVanillaSound(ServerCommandSource source, boolean enabled) {
+        NoteBlockStateManager.setVanillaSoundEnabled(enabled);
+        source.getServer().getPlayerManager().sendToAll(VanillaSoundSync.packet());
+        source.sendFeedback(() -> Text.literal(PREFIX + (enabled
+                ? "§a已切换到原版音色和音高。§f光效设置不变，输入 §e/colorfulnoteblock vanilla off §f恢复模组音色。"
+                : "§b已恢复模组音色和音高。§f光效设置不变。")), false);
+        return 1;
     }
 
     private static void sendGlowFeedback(ServerCommandSource source, boolean enabled) {

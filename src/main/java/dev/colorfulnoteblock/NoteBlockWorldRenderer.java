@@ -1,6 +1,7 @@
 package dev.colorfulnoteblock;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.NoteBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.OverlayTexture;
@@ -178,12 +179,15 @@ public final class NoteBlockWorldRenderer {
             // 2a. Soft Neon Glow (beaconBeam shader-safe fullbright true RGB!)
             NoteBlockStateManager.ActiveGlow glow = NoteBlockStateManager.getActiveGlow(pos);
             if (glow != null && NoteBlockStateManager.isGlowEnabled()) {
-                renderSoftNeonGlowBlock(matrices, vertexConsumers, mc.textRenderer, camPos, pos, data, glow, nowMs);
+                String noteName = NoteBlockStateManager.isVanillaSoundEnabled()
+                        ? (state.get(NoteBlock.INSTRUMENT).canBePitched() ? GmInstruments.midiToNoteName(VanillaNote.midi(state)) : "♪")
+                        : GmInstruments.midiToNoteName(data.midiNote());
+                renderSoftNeonGlowBlock(matrices, vertexConsumers, mc.textRenderer, camPos, pos, noteName, glow, nowMs);
             }
 
             // 2b. Top-Face Musical Note Icon + Instrument & Pitch
             if (showTopText && distSq <= 20.0 * 20.0) {
-                renderTopFaceOverlay(matrices, vertexConsumers, mc.textRenderer, camPos, pos, data, glow != null);
+                renderTopFaceOverlay(matrices, vertexConsumers, mc.textRenderer, camPos, pos, data, state, glow != null);
             }
 
             // 2c. Wooden Sword particle guide
@@ -1302,7 +1306,7 @@ public final class NoteBlockWorldRenderer {
             TextRenderer textRenderer,
             Vec3d camPos,
             BlockPos pos,
-            NoteBlockData data,
+            String noteName,
             NoteBlockStateManager.ActiveGlow glow,
             long nowMs
     ) {
@@ -1368,7 +1372,7 @@ public final class NoteBlockWorldRenderer {
 
         // Pass 3: 4 Side-Face Glowing Pitch Emblems (vivid note color, never bleached to yellow)
         renderFourSidePitchEmblems(
-                matrices, vertexConsumers, textRenderer, camPos, pos, data,
+                matrices, vertexConsumers, textRenderer, camPos, pos, noteName,
                 mixWhiteArgb(baseRgb, 0.28f, (int) (255 * intensity)),
                 color.argb((int) (230 * intensity)),
                 color.argb((int) (185 * intensity))
@@ -1501,12 +1505,11 @@ public final class NoteBlockWorldRenderer {
             TextRenderer textRenderer,
             Vec3d camPos,
             BlockPos pos,
-            NoteBlockData data,
+            String noteName,
             int coreTextColor,
             int brightNeon,
             int haloNeon
     ) {
-        String noteName = GmInstruments.midiToNoteName(data.midiNote());
         float cx = (float) (pos.getX() + 0.5 - camPos.x);
         float cy = (float) (pos.getY() + 0.5 - camPos.y);
         float cz = (float) (pos.getZ() + 0.5 - camPos.z);
@@ -1547,10 +1550,11 @@ public final class NoteBlockWorldRenderer {
             Vec3d camPos,
             BlockPos pos,
             NoteBlockData data,
+            BlockState state,
             boolean isGlowing
     ) {
         RainbowColor color = data.glowColor();
-        GmInstruments.InstrumentEntry inst = GmInstruments.getOrDefault(data.instrumentId());
+        boolean vanilla = NoteBlockStateManager.isVanillaSoundEnabled();
 
         float bx = (float) (pos.getX() - camPos.x);
         float by = (float) (pos.getY() - camPos.y);
@@ -1596,7 +1600,8 @@ public final class NoteBlockWorldRenderer {
         matrices.translate(0.0f, -0.02f, 0.0f);
         float textScale = 0.012f;
         matrices.scale(textScale, textScale, textScale);
-        String instLine = inst.shortLabel();
+        String instLine = vanilla ? "原版·" + VanillaNote.instrumentName(state.get(NoteBlock.INSTRUMENT))
+                : GmInstruments.getOrDefault(data.instrumentId()).shortLabel();
         float instW = textRenderer.getWidth(instLine);
         Matrix4f instMat = matrices.peek().getPositionMatrix();
         textRenderer.draw(
@@ -1609,7 +1614,8 @@ public final class NoteBlockWorldRenderer {
         matrices.translate(0.0f, 0.19f, 0.0f);
         float pitchScale = 0.013f;
         matrices.scale(pitchScale, pitchScale, pitchScale);
-        String pitchLine = "音高: " + GmInstruments.formatShortPitch(data.instrumentId(), data.midiNote());
+        String pitchLine = "音高: " + (vanilla ? VanillaNote.pitchLabel(state)
+                : GmInstruments.formatShortPitch(data.instrumentId(), data.midiNote()));
         float pitchW = textRenderer.getWidth(pitchLine);
         Matrix4f pitchMat = matrices.peek().getPositionMatrix();
         textRenderer.draw(
