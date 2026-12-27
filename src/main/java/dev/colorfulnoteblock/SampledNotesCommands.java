@@ -14,7 +14,7 @@ import net.minecraft.util.math.BlockPos;
 
 /**
  * Registers commands for Colorful Note Block (clean release build without song presets):
- * - /notebook : re-give the 13-page guide book
+ * - /notebook : re-give the 12-page guide book
  * - /notetext [on|off] : toggle top-face text
  * - /notestaff [on|off] : toggle 3D curved particle musical staff between connected note blocks
  * - /colorfulnoteblock text|vanilla|glow|particle|staff|density|speed|flyspeed|book|status|set
@@ -328,7 +328,7 @@ public final class SampledNotesCommands {
         NoteBlockStateManager.setVanillaSoundEnabled(enabled);
         source.getServer().getPlayerManager().sendToAll(VanillaSoundSync.packet());
         source.sendFeedback(() -> Text.literal(PREFIX + (enabled
-                ? "§a已切换到原版音色和音高。§f光效设置不变，输入 §e/colorfulnoteblock vanilla off §f恢复模组音色。"
+                ? "§a已启用原版音符盒。§f下方方块决定音色，右键调音，特效设置不变。输入 §e/colorfulnoteblock vanilla off §f恢复模组音色。"
                 : "§b已恢复模组音色和音高。§f光效设置不变。")), false);
         return 1;
     }

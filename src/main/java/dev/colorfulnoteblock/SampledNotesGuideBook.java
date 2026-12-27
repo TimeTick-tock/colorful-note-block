@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Builds the in-game Minecraft Written Book ("Colorful Note Block 使用指南").
- * Strict <=11 chars/line, <=12 lines/page across 13 pages so no text is blurry or clipped.
+ * Keep the command reference together on pages 11 and 12.
  */
 public final class SampledNotesGuideBook {
     public static final String BOOK_TITLE = "Colorful Note Block指南";
@@ -41,7 +41,7 @@ public final class SampledNotesGuideBook {
                 "【Colorful Note Block】\n"
                         + "------------------\n"
                         + "本模组内置128种GM乐器\n"
-                        + "与标准鼓组，共10694条\n"
+                        + "与标准鼓组，共10686条\n"
                         + "独立高保真.ogg采样。\n"
                         + "\n"
                         + "【目录导航 (上)】\n"
@@ -62,7 +62,7 @@ public final class SampledNotesGuideBook {
                         + "第10页：五线谱自动上谱\n"
                         + "第11页：快捷命令 (上)\n"
                         + "第12页：快捷命令 (下)\n"
-                        + "第13页：保留原版音色\n"
+                        + "\n"
                         + "提示：输入 /notebook\n"
                         + "可随时重新领取本书。"
         ));
@@ -75,8 +75,8 @@ public final class SampledNotesGuideBook {
                         + "随机分配赤橙黄绿青蓝紫\n"
                         + "七种彩虹发光色之一。\n"
                         + "2. 普通右键(不潜行)：\n"
-                        + "音高升1半音并立即播放\n"
-                        + "对应采样，底部显示信息\n"
+                        + "升高半音并试听。切换\n"
+                        + "原版音色请看第11页。\n"
                         + "3. 潜行 + 右键：\n"
                         + "空手或持普通物品潜行右\n"
                         + "键，打开音符盒控制面板\n"
@@ -85,7 +85,7 @@ public final class SampledNotesGuideBook {
 
         // 第 4 页 (12行)
         pages.add(page(
-                "二、面板：音色与音高\n"
+                "二、模组音色与音高\n"
                         + "------------------\n"
                         + "1. 左栏修改音色：\n"
                         + "含128种乐器+标准鼓组。\n"
@@ -103,7 +103,7 @@ public final class SampledNotesGuideBook {
         pages.add(page(
                 "三、真彩霓虹与光影\n"
                         + "------------------\n"
-                        + "1. 采样时长精准同步：\n"
+                        + "1. 模组音色下的发光：\n"
                         + "模组自动读取每条.ogg音\n"
                         + "频时长，声音响多久，音\n"
                         + "符盒就持续发光多久！\n"
@@ -190,51 +190,36 @@ public final class SampledNotesGuideBook {
                         + "  星芒闪光与连音弧线。"
         ));
 
-        // 第 11 页 (12行)
+        // 第 11 页
         pages.add(page(
                 "九、快捷命令 (上)\n"
-                        + "------------------\n"
-                        + "主命令/colorfulnoteblock\n"
-                        + "1. 开关3D五线谱：\n"
-                        + "/notestaff\n"
-                        + "2. 隐藏/显示顶面文字：\n"
-                        + "/notetext\n"
-                        + "3. 开关彩虹发光：\n"
-                        + "/colorfulnoteblock glow\n"
-                        + "4. 开关粒子与波纹：\n"
+                        + "先输入主命令\n"
                         + "/colorfulnoteblock\n"
-                        + "   particle"
+                        + "空一格，再接以下参数\n"
+                        + "vanilla on  原版音色\n"
+                        + "音色由下方方块决定。\n"
+                        + "木板是贝斯，金块是铃铛。\n"
+                        + "右键调音，特效照常。\n"
+                        + "vanilla off  模组音色\n"
+                        + "glow  开关彩虹发光\n"
+                        + "particle  开关粒子轨迹\n"
+                        + "status  查看当前设置"
         ));
 
-        // 第 12 页 (12行)
+        // 第 12 页
         pages.add(page(
                 "十、快捷命令 (下)\n"
-                        + "------------------\n"
-                        + "5. 批量设粒子速度(1~20)\n"
-                        + "/colorfulnoteblock speed\n"
-                        + "6. 批量设粒子密度(1~20)\n"
-                        + "/colorfulnoteblock\n"
-                        + "   density <值>\n"
-                        + "7. 飞行速度倍率(0.1~10)\n"
-                        + "/colorfulnoteblock\n"
-                        + "   flyspeed <倍率>\n"
-                        + "8. 查看状态：status\n"
-                        + "9. 重领本指南：/notebook"
-        ));
-
-        // 第 13 页
-        pages.add(page(
-                "十一、保留原版音色\n"
-                        + "------------------\n"
-                        + "输入下列命令（同一行）\n"
-                        + "/colorfulnoteblock\n"
-                        + " vanilla on\n"
-                        + "保留光效，按原版方块\n"
-                        + "和音高播放红石音乐。\n"
-                        + "普通右键照常调音。\n"
-                        + "将 on 改为 off 即可\n"
-                        + "恢复模组音色和音高。\n"
-                        + "设置自动保存。"
+                        + "在 /colorfulnoteblock\n"
+                        + "后空一格，再接下列示例\n"
+                        + "speed 5  粒子速度\n"
+                        + "density 8  粒子密度\n"
+                        + "这两项的范围是 1~20\n"
+                        + "flyspeed 2  飞行倍速\n"
+                        + "倍率范围是 0.1~10\n"
+                        + "以下命令可直接输入\n"
+                        + "/notestaff  开关五线谱\n"
+                        + "/notetext  开关顶面文字\n"
+                        + "/notebook  重新领取本书"
         ));
 
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);

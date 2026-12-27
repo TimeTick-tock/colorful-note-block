@@ -24,19 +24,19 @@ public final class VanillaNote {
             case HARP -> "竖琴";
             case BASEDRUM -> "底鼓";
             case SNARE -> "小军鼓";
-            case HAT -> "踩镲";
+            case HAT -> "击鼓沿";
             case BASS -> "贝斯";
             case FLUTE -> "长笛";
-            case BELL -> "钟琴";
+            case BELL -> "铃铛";
             case GUITAR -> "吉他";
-            case CHIME -> "风铃";
+            case CHIME -> "管钟";
             case XYLOPHONE -> "木琴";
             case IRON_XYLOPHONE -> "铁木琴";
             case COW_BELL -> "牛铃";
             case DIDGERIDOO -> "迪吉里杜管";
-            case BIT -> "方波";
+            case BIT -> "芯片";
             case BANJO -> "班卓琴";
-            case PLING -> "电子琴";
+            case PLING -> "扣弦";
             case ZOMBIE -> "僵尸";
             case SKELETON -> "骷髅";
             case CREEPER -> "苦力怕";
@@ -54,6 +54,10 @@ public final class VanillaNote {
 
     public static void preview(BlockState state, World world, BlockPos pos) {
         var instrument = state.get(NoteBlock.INSTRUMENT);
+        // Match NoteBlock.playNote: only top instruments may sound through a non-air block.
+        if (!instrument.isNotBaseBlock() && !world.getBlockState(pos.up()).isAir()) {
+            return;
+        }
         SoundEvent sound;
         if (instrument.hasCustomSound()) {
             if (!(world.getBlockEntity(pos.up()) instanceof SkullBlockEntity skull) || skull.getNoteBlockSound() == null) {

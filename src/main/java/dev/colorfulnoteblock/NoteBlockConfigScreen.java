@@ -673,9 +673,14 @@ public final class NoteBlockConfigScreen extends Screen {
                 String label = "§a原版音色  §f" + VanillaNote.instrumentName(state.get(NoteBlock.INSTRUMENT))
                         + "    §e音高  §f" + VanillaNote.pitchLabel(state);
                 context.drawTextWithShadow(textRenderer, label, leftX + 8, panelY + 30, 0xFFFFFFFF);
+                var instrument = state.get(NoteBlock.INSTRUMENT);
+                String hint = instrument.isNotBaseBlock()
+                        ? "上方的头颅决定音效，右键调音不会改变头颅的声音。"
+                        : !this.client.world.getBlockState(pos.up()).isAir()
+                        ? "音符盒上方被挡住了。移开上方方块后再试听。"
+                        : "音色由音符盒正下方的方块决定。木板是贝斯，金块是铃铛。普通右键调音。";
+                context.drawTextWithShadow(textRenderer, hint, leftX + 8, panelY + 47, 0xFFCED8EA);
             }
-            context.drawTextWithShadow(textRenderer, "下方方块决定乐器，普通右键调音。光效仍可在这里设置。",
-                    leftX + 8, panelY + 47, 0xFFCED8EA);
             context.drawTextWithShadow(textRenderer, "已保留模组音色和音高，输入 §b/colorfulnoteblock vanilla off §r可恢复。",
                     leftX + 8, panelY + 65, 0xFFCED8EA);
         } else {
